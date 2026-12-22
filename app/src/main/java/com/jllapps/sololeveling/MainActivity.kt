@@ -39,12 +39,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by viewModel.uiState.collectAsState()
             var selectedTab by remember { mutableStateOf(NavTab.DASHBOARD) }
-            var usePurpleAccent by remember { mutableStateOf(true) }
-            val activeAccent = if (usePurpleAccent) AccentPurple else AccentManaBlue
+            var useCrimsonAccent by remember { mutableStateOf(true) }
+            val activeAccent = if (useCrimsonAccent) AccentCrimson else AccentViolet
 
             val darkScheme = darkColorScheme(
                 primary = activeAccent,
-                secondary = AccentManaBlue,
+                secondary = AccentViolet,
                 background = BgVoid,
                 surface = SurfaceNavy,
                 onPrimary = Color.White,
@@ -76,7 +76,7 @@ class MainActivity : ComponentActivity() {
                                 )
                                 Text(
                                     "LV.${state.playerLevelInfo.level} • ${state.personalRankInfo.title.uppercase()}",
-                                    color = AccentManaBlue,
+                                    color = AccentCrimson,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp
                                 )
@@ -87,7 +87,7 @@ class MainActivity : ComponentActivity() {
                                     Surface(
                                         color = SurfaceElevated,
                                         shape = RoundedCornerShape(8.dp),
-                                        border = BorderStroke(1.dp, AccentManaBlue),
+                                        border = BorderStroke(1.dp, AccentViolet),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(top = 8.dp)
@@ -179,8 +179,8 @@ class MainActivity : ComponentActivity() {
                             )
                             NavTab.PROFILE -> ProfileScreen(
                                 state = state,
-                                usePurpleAccent = usePurpleAccent,
-                                onToggleAccent = { usePurpleAccent = it },
+                                useCrimsonAccent = useCrimsonAccent,
+                                onToggleAccent = { useCrimsonAccent = it },
                                 onUpdateJob = viewModel::updateJobTitle,
                                 onUpdateName = viewModel::updatePlayerName
                             )

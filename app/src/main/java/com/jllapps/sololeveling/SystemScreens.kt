@@ -28,19 +28,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
 
-// --- Solo Leveling System Palette ---
-val BgVoid = Color(0xFF060810)
-val SurfaceNavy = Color(0xFF0E1324)
-val SurfaceElevated = Color(0xFF151C34)
+// --- Crimson Monarch System Palette ---
+val BgVoid = Color(0xFF060608)
+val SurfaceNavy = Color(0xFF110D10)
+val SurfaceElevated = Color(0xFF1A1318)
+val AccentCrimson = Color(0xFFEF4444)
+val AccentCrimsonDark = Color(0xFF991B1B)
+val AccentViolet = Color(0xFFA855F7)
 val AccentPurple = Color(0xFFA855F7)
-val AccentManaBlue = Color(0xFF38BDF8)
+val AccentManaBlue = Color(0xFFDC2626)
 val AccentHpRed = Color(0xFFEF4444)
-val AccentMpBlue = Color(0xFF38BDF8)
+val AccentMpCoreStart = Color(0xFF991B1B)
+val AccentMpCoreEnd = Color(0xFFEF4444)
 val AccentEmerald = Color(0xFF10B981)
 val AccentAmber = Color(0xFFF59E0B)
-val AccentCrimson = Color(0xFFEF4444)
 val TextPrimary = Color(0xFFF8FAFC)
-val TextMuted = Color(0xFF94A3B8)
+val TextMuted = Color(0xFFA1A1AA)
 
 fun formatDurationHms(ms: Long): String {
     val totalSec = (ms / 1000L).coerceAtLeast(0L)
@@ -66,7 +69,7 @@ fun formatRemainingDeadline(deadlineMs: Long, nowMs: Long): String {
 @Composable
 fun SystemCard(
     modifier: Modifier = Modifier,
-    borderColor: Color = AccentPurple.copy(alpha = 0.45f),
+    borderColor: Color = AccentCrimson.copy(alpha = 0.45f),
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
@@ -85,16 +88,22 @@ fun SystemCard(
 @Composable
 fun SystemProgressBar(
     progress: Float,
-    startColor: Color = AccentPurple,
-    endColor: Color = AccentManaBlue,
+    startColor: Color = AccentCrimsonDark,
+    endColor: Color = AccentCrimson,
+    borderColor: Color? = null,
     modifier: Modifier = Modifier
 ) {
+    val shape = RoundedCornerShape(4.dp)
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(8.dp)
-            .clip(RoundedCornerShape(4.dp))
-            .background(Color(0xFF1E293B))
+            .height(10.dp)
+            .clip(shape)
+            .background(Color(0xFF1C161A))
+            .then(
+                if (borderColor != null) Modifier.border(1.5.dp, borderColor, shape)
+                else Modifier
+            )
     ) {
         Box(
             modifier = Modifier
@@ -153,7 +162,7 @@ fun DashboardScreen(
                         )
                         Text(
                             "RANK: ${rankInfo.title.uppercase()}",
-                            color = AccentManaBlue,
+                            color = AccentCrimson,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -191,7 +200,7 @@ fun DashboardScreen(
                     )
                 }
                 Spacer(Modifier.height(4.dp))
-                SystemProgressBar(progress = levelInfo.progressFraction, startColor = accent, endColor = AccentManaBlue)
+                SystemProgressBar(progress = levelInfo.progressFraction, startColor = AccentCrimsonDark, endColor = accent)
 
                 Spacer(Modifier.height(10.dp))
                 Row(
@@ -211,13 +220,18 @@ fun DashboardScreen(
                     Text(rankLabel, color = TextMuted, fontSize = 12.sp)
                     Text(
                         rankProgressText,
-                        color = AccentManaBlue,
+                        color = accent,
                         fontSize = 12.sp,
                         fontFamily = FontFamily.Monospace
                     )
                 }
                 Spacer(Modifier.height(4.dp))
-                SystemProgressBar(progress = rankInfo.progressFraction, startColor = AccentManaBlue, endColor = accent)
+                SystemProgressBar(
+                    progress = rankInfo.progressFraction,
+                    startColor = AccentCrimsonDark,
+                    endColor = accent,
+                    borderColor = AccentViolet.copy(alpha = 0.6f)
+                )
             }
         }
 
@@ -251,13 +265,13 @@ fun DashboardScreen(
                             )
                             Text(
                                 "${stat.value}  (${stat.accumulatedXp}/$cost XP)",
-                                color = AccentManaBlue,
+                                color = AccentCrimson,
                                 fontSize = 12.sp,
                                 fontFamily = FontFamily.Monospace
                             )
                         }
                         Spacer(Modifier.height(3.dp))
-                        SystemProgressBar(progress = pct, startColor = accent, endColor = AccentManaBlue)
+                        SystemProgressBar(progress = pct, startColor = AccentCrimsonDark, endColor = accent)
                     }
                 }
             }
@@ -308,7 +322,7 @@ fun DashboardScreen(
                     SystemSoundPlayer.playTap()
                     onNavigateToQuests()
                 }) {
-                    Text("Manage Quests →", color = AccentManaBlue, fontSize = 12.sp)
+                    Text("Manage Quests →", color = AccentCrimson, fontSize = 12.sp)
                 }
             }
         }
@@ -366,12 +380,12 @@ fun DashboardScreen(
                         Text(skill.name, color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text(
                             "Lv.${tier.level} ${tier.title} • ${formatHours(skill.practiceHours)}",
-                            color = AccentManaBlue,
+                            color = AccentCrimson,
                             fontSize = 12.sp
                         )
                     }
                     Spacer(Modifier.height(6.dp))
-                    SystemProgressBar(progress = progress, startColor = accent, endColor = AccentManaBlue)
+                    SystemProgressBar(progress = progress, startColor = AccentCrimsonDark, endColor = accent)
                 }
             }
         }
@@ -465,7 +479,7 @@ fun QuestsScreen(
                 val isOverdue = quest.isOverdue(state.nowMs)
                 val borderCol = when {
                     quest.status == QuestStatus.COMPLETED -> AccentEmerald.copy(alpha = 0.6f)
-                    isOverdue -> AccentCrimson
+                    isOverdue -> AccentAmber
                     else -> accent.copy(alpha = 0.6f)
                 }
 
@@ -487,11 +501,11 @@ fun QuestsScreen(
                                     Spacer(Modifier.width(8.dp))
                                     Text(
                                         "OVERDUE",
-                                        color = AccentCrimson,
+                                        color = AccentAmber,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         modifier = Modifier
-                                            .border(1.dp, AccentCrimson, RoundedCornerShape(4.dp))
+                                            .border(1.dp, AccentAmber, RoundedCornerShape(4.dp))
                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                     )
                                 }
@@ -525,14 +539,14 @@ fun QuestsScreen(
                     ) {
                         Text(
                             "Earned XP: ${qwm.earnedXp} / ${qwm.totalPossibleXp}",
-                            color = AccentManaBlue,
+                            color = AccentCrimson,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         if (quest.deadlineEpochMs != null && quest.status != QuestStatus.COMPLETED) {
                             Text(
                                 formatRemainingDeadline(quest.deadlineEpochMs, state.nowMs),
-                                color = if (isOverdue) AccentCrimson else AccentAmber,
+                                color = if (isOverdue) AccentAmber else AccentCrimson,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -691,7 +705,7 @@ fun MissionRowCard(
         border = BorderStroke(
             1.dp,
             if (mission.isCompleted) AccentEmerald.copy(alpha = 0.4f)
-            else if (mission.isRunning) AccentManaBlue
+            else if (mission.isRunning) AccentViolet
             else Color.White.copy(alpha = 0.08f)
         ),
         modifier = Modifier.fillMaxWidth()
@@ -713,7 +727,7 @@ fun MissionRowCard(
                     )
                     Text(
                         "${mission.difficulty.label} • +${mission.xpReward} XP • ${mission.affectedStat.shortCode} • $skillName",
-                        color = AccentManaBlue,
+                        color = AccentCrimson,
                         fontSize = 11.sp
                     )
                 }
@@ -842,7 +856,7 @@ fun SkillsScreen(
                             Text(skill.name, color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                             Text(
                                 "Level ${tier.level} — ${tier.title}",
-                                color = AccentManaBlue,
+                                color = AccentCrimson,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -881,7 +895,7 @@ fun SkillsScreen(
                         Text(nextReq, color = TextMuted, fontSize = 12.sp)
                     }
                     Spacer(Modifier.height(4.dp))
-                    SystemProgressBar(progress = progress, startColor = accent, endColor = AccentManaBlue)
+                    SystemProgressBar(progress = progress, startColor = AccentCrimsonDark, endColor = accent)
 
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -997,7 +1011,7 @@ fun StatsScreen(state: SystemUiState, accent: Color) {
                 ) {
                     Text(
                         "Stat XP: ${stat.accumulatedXp} / $nextCost",
-                        color = AccentManaBlue,
+                        color = AccentCrimson,
                         fontSize = 13.sp,
                         fontFamily = FontFamily.Monospace
                     )
@@ -1009,7 +1023,7 @@ fun StatsScreen(state: SystemUiState, accent: Color) {
                     )
                 }
                 Spacer(Modifier.height(6.dp))
-                SystemProgressBar(progress = fraction, startColor = accent, endColor = AccentManaBlue)
+                SystemProgressBar(progress = fraction, startColor = AccentCrimsonDark, endColor = accent)
             }
         }
     }
@@ -1021,12 +1035,12 @@ fun StatsScreen(state: SystemUiState, accent: Color) {
 @Composable
 fun ProfileScreen(
     state: SystemUiState,
-    usePurpleAccent: Boolean,
+    useCrimsonAccent: Boolean,
     onToggleAccent: (Boolean) -> Unit,
     onUpdateJob: (String) -> Unit,
     onUpdateName: (String) -> Unit
 ) {
-    val activeAccent = if (usePurpleAccent) AccentPurple else AccentManaBlue
+    val activeAccent = if (useCrimsonAccent) AccentCrimson else AccentViolet
     val strVal = state.getStatValue(StatType.STRENGTH)
     val agiVal = state.getStatValue(StatType.AGILITY)
     val perVal = state.getStatValue(StatType.PERCEPTION)
@@ -1053,7 +1067,7 @@ fun ProfileScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .border(1.dp, AccentManaBlue.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                        .border(1.dp, activeAccent.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
                         .padding(vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -1085,12 +1099,12 @@ fun ProfileScreen(
                             },
                             modifier = Modifier.size(28.dp)
                         ) {
-                            Icon(Icons.Default.Edit, contentDescription = "Edit Name", tint = AccentManaBlue, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Edit, contentDescription = "Edit Name", tint = activeAccent, modifier = Modifier.size(16.dp))
                         }
                     }
                     Text(
                         "Lv. ${state.playerLevelInfo.level}",
-                        color = AccentManaBlue,
+                        color = activeAccent,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.ExtraBold,
                         fontFamily = FontFamily.Monospace
@@ -1116,16 +1130,16 @@ fun ProfileScreen(
                         },
                         modifier = Modifier.size(28.dp)
                     ) {
-                        Icon(Icons.Default.Edit, contentDescription = "Edit Job", tint = AccentManaBlue, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Edit, contentDescription = "Edit Job", tint = activeAccent, modifier = Modifier.size(16.dp))
                     }
                 }
 
                 HorizontalDivider(
                     modifier = Modifier.padding(vertical = 12.dp),
-                    color = AccentManaBlue.copy(alpha = 0.35f)
+                    color = activeAccent.copy(alpha = 0.35f)
                 )
 
-                // HP Bar (Red)
+                // HP Bar (Crimson Red)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -1142,18 +1156,18 @@ fun ProfileScreen(
                 Spacer(Modifier.height(4.dp))
                 SystemProgressBar(
                     progress = 1.0f,
-                    startColor = Color(0xFFB91C1C),
+                    startColor = AccentCrimsonDark,
                     endColor = AccentHpRed
                 )
 
                 Spacer(Modifier.height(12.dp))
 
-                // MP Bar (Light Blue)
+                // MP Bar (Crimson Red Core + Violet Border)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("MP", color = AccentMpBlue, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("MP", color = AccentViolet, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                     Text(
                         "$maxMp / $maxMp",
                         color = TextPrimary,
@@ -1165,13 +1179,14 @@ fun ProfileScreen(
                 Spacer(Modifier.height(4.dp))
                 SystemProgressBar(
                     progress = 1.0f,
-                    startColor = Color(0xFF0284C7),
-                    endColor = AccentMpBlue
+                    startColor = AccentMpCoreStart,
+                    endColor = AccentMpCoreEnd,
+                    borderColor = AccentViolet
                 )
 
                 HorizontalDivider(
                     modifier = Modifier.padding(vertical = 14.dp),
-                    color = AccentManaBlue.copy(alpha = 0.35f)
+                    color = activeAccent.copy(alpha = 0.35f)
                 )
 
                 // 2-Column Stats Grid (STR / VIT, AGI / INT, PER)
@@ -1202,7 +1217,7 @@ fun ProfileScreen(
         // System Audio & Theme Settings
         item {
             SystemCard {
-                Text("SYSTEM SETTINGS", color = AccentManaBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("SYSTEM SETTINGS", color = activeAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1230,11 +1245,11 @@ fun ProfileScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("Shadow Monarch Purple Accent", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                        Text("Off = Classic System Mana Blue", color = TextMuted, fontSize = 12.sp)
+                        Text("Crimson Red Theme", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Off = Violet Shadow Monarch Accent", color = TextMuted, fontSize = 12.sp)
                     }
                     Switch(
-                        checked = usePurpleAccent,
+                        checked = useCrimsonAccent,
                         onCheckedChange = {
                             SystemSoundPlayer.playTap()
                             onToggleAccent(it)
@@ -1565,7 +1580,7 @@ fun CreateMissionDialog(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(6.dp))
-                                        .background(if (selectedSkillId == sk.id) AccentPurple.copy(alpha = 0.25f) else SurfaceElevated)
+                                        .background(if (selectedSkillId == sk.id) AccentCrimson.copy(alpha = 0.25f) else SurfaceElevated)
                                         .clickable {
                                             SystemSoundPlayer.playTap()
                                             selectedSkillId = sk.id
@@ -1575,7 +1590,7 @@ fun CreateMissionDialog(
                                 ) {
                                     Text(sk.name, color = TextPrimary, fontSize = 13.sp)
                                     if (selectedSkillId == sk.id) {
-                                        Text("Selected", color = AccentManaBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        Text("Selected", color = AccentCrimson, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
